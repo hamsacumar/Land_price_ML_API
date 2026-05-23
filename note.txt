@@ -1,0 +1,107 @@
+-----------how data is fetch and export in csv---------------
+
+1. API / Scraper
+      ↓
+2. Python Ingestion Layer
+      ↓
+3. PostgreSQL RAW TABLE
+      ↓
+4. ETL Cleaning Layer
+      ↓
+5. PostgreSQL CLEAN TABLE
+      ↓
+6. CSV Export
+      ↓
+7. ML Model Training
+
+
+-------start postgresql-----------
+
+kumar@Violet:~$ sudo systemctl status postgresql
+● postgresql.service - PostgreSQL RDBMS
+     Loaded: loaded (/lib/systemd/system/postgresql.service; enabled; vendor pr>
+     Active: active (exited) since Sat 2026-05-16 07:11:03 GMT; 16s ago
+    Process: 8665 ExecStart=/bin/true (code=exited, status=0/SUCCESS)
+   Main PID: 8665 (code=exited, status=0/SUCCESS)
+        CPU: 1ms
+
+May 16 07:11:03 Violet systemd[1]: Starting PostgreSQL RDBMS...
+May 16 07:11:03 Violet systemd[1]: Finished PostgreSQL RDBMS.
+lines 1-9/9 (END)
+kumar@Violet:~$ sudo -i -u postgres
+postgres@Violet:~$ psql
+psql (14.22 (Ubuntu 14.22-0ubuntu0.22.04.1))
+Type "help" for help.
+
+postgres=#
+
+----database privilage-------------
+
+postgres=# CREATE DATABASE landdb;
+CREATE DATABASE
+postgres=# CREATE USER landuser WITH PASSWORD 'password123';
+CREATE ROLE
+postgres=# GRANT ALL PRIVILEGES ON DATABASE landdb TO landuser;
+GRANT
+postgres=#
+
+
+
+--------ml-----------
+
+CSV Dataset
+   ↓
+Load Data
+   ↓
+Feature Engineering
+   ↓
+Encoding
+   ↓
+Train/Test Split
+   ↓
+GridSearchCV (tuning)
+   ↓
+Best XGBoost Model
+   ↓
+Evaluation (MAE, R2)
+   ↓
+Save Model (.pkl)
+
+
+-----ML to API------
+
+preprocess.py
+    ↓
+improve.py (GridSearchCV)
+    ↓
+train.py (evaluation + final fit)
+    ↓
+save model (.pkl)
+    ↓
+FastAPI prediction API
+
+
+---why save model---
+
+Train model → save .pkl → load in API → predict instantly
+
+
+----system service------
+
+Service Starts
+     ↓
+Check last_run
+     ↓
+If > 30 days:
+     ↓
+Run ETL Pipeline
+     ↓
+Export CSV
+     ↓
+Run ML Pipeline
+     ↓
+Save New Model
+     ↓
+Update last_run
+     ↓
+Wait for next 30-day cycle
